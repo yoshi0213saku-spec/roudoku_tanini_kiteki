@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>谷に汽笛 ― 小海線ものがたり</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@400;500;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#151b20; --ink:#f0eee8; --sub:#b3b8b8;
+    --gold:#e0a96a; --line:#3a4650; --card:#1d252c;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; color:var(--ink);
+    background:
+      repeating-linear-gradient(90deg, rgba(255,255,255,.012) 0 2px, transparent 2px 9px),
+      linear-gradient(180deg,#22303a,#101519);
+    font-family:"Shippori Mincho","Hiragino Mincho ProN","Yu Mincho","YuMincho","Noto Serif JP","MS PMincho",serif;
+    line-height:1.9; -webkit-text-size-adjust:100%; min-height:100vh;
+  }
+  .wrap{max-width:680px; margin:0 auto; padding:18px 18px 170px}
+  .back,.playall,.readbtn,.player,.player button,.list .no,.list .mark{font-family:"Zen Kaku Gothic New","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif !important}
+  .back{
+    display:inline-block; font-size:16px; color:var(--ink); text-decoration:none;
+    border:1px solid var(--line); border-radius:30px; padding:8px 20px; background:rgba(0,0,0,.35);
+  }
+  /* 本の表紙 */
+  .book{position:relative; width:min(64vw,300px); aspect-ratio:148/210; margin:26px auto 8px}
+  .book .edge{position:absolute; top:2%; left:-3.5%; width:5%; height:96%;
+    background:repeating-linear-gradient(90deg,#d8cfbd 0 1px,#a99f8c 1px 2px); border-radius:3px 0 0 3px;
+    box-shadow:-2px 4px 10px rgba(0,0,0,.5)}
+  .book .cover{position:absolute; inset:0; border-radius:3px 6px 6px 3px; overflow:hidden; background:#2d3a44;
+    box-shadow:0 14px 30px rgba(0,0,0,.6), 0 2px 4px rgba(0,0,0,.6)}
+  .book .cover img{position:absolute; inset:0; width:100%; height:100%; display:block; object-fit:cover}
+  .book .author{position:absolute; left:8%; bottom:4%; color:#fbf1e0; font-weight:700;
+    font-size:min(4.2vw,19px); letter-spacing:.2em; text-shadow:0 1px 8px rgba(0,0,0,.8)}
+  .series{text-align:center; color:var(--gold); font-weight:700; letter-spacing:.3em; margin-top:26px; font-size:17px}
+  h1{text-align:center; font-size:min(7vw,32px); margin:26px 0 0; letter-spacing:.08em; font-weight:700; white-space:nowrap}
+  .subtitle{text-align:center; color:var(--sub); font-size:17px; letter-spacing:.08em}
+  .desc{font-size:17px; margin:18px 0 22px; line-height:2}
+  .playall{
+    display:block; width:100%; margin:0 0 24px; padding:16px; font-size:18px; font-family:inherit; font-weight:700;
+    background:linear-gradient(180deg,#ebb978,#cf8f4c); color:#2a1d10; border:none; border-radius:40px; letter-spacing:.12em;
+    box-shadow:0 4px 14px rgba(0,0,0,.4);
+  }
+  .list{list-style:none; margin:0 0 26px; padding:0}
+  .list li{
+    background:var(--card); border:1px solid var(--line); border-radius:10px;
+    margin-bottom:10px; padding:12px 14px; display:flex; align-items:center; gap:12px; cursor:pointer;
+  }
+  .list li.now{border-color:var(--gold)}
+  .list .no{font-size:14px; color:var(--gold); min-width:60px}
+  .list .ttl{flex:1; font-size:17px}
+  .list .mark{font-size:13px; color:var(--gold); visibility:hidden}
+  .list li.now .mark{visibility:visible}
+  article{background:var(--card); border:1px solid var(--line); border-radius:12px; padding:22px 20px; margin-bottom:20px; scroll-margin-top:12px; overflow:hidden}
+  article h2{font-size:20px; margin:0 0 12px; font-weight:600}
+  article p{margin:0 0 1em; font-size:17px; text-indent:1em; line-height:2.2}
+  article p.q{text-indent:0}
+  article p.sep{text-align:center; text-indent:0; letter-spacing:1em; color:var(--sub)}
+  article rt{font-size:.55em; color:var(--sub)}
+  article.now{border-color:var(--gold)}
+  article p{transition:background-color .8s, box-shadow .8s; border-radius:6px}
+  article p.reading{background:rgba(240,190,120,.13); box-shadow:0 0 0 8px rgba(240,190,120,.13)}
+  .readbtn{
+    font-family:inherit; font-size:15px; padding:6px 16px; border-radius:18px;
+    border:1px solid var(--gold); background:transparent; color:var(--gold); margin-bottom:12px;
+  }
+  footer{font-size:13px; color:var(--sub); text-align:center; margin-top:28px; line-height:1.9}
+  footer .back{margin-top:16px}
+  .player{
+    position:fixed; left:0; right:0; bottom:0; background:rgba(20,15,26,.96);
+    border-top:1px solid var(--line); padding:10px 14px calc(10px + env(safe-area-inset-bottom));
+  }
+  .player .in{max-width:680px; margin:0 auto}
+  .player .head{display:flex; align-items:center; gap:8px; margin-bottom:6px}
+  .player .now-ttl{flex:1; min-width:0; font-size:14px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; color:var(--ink)}
+  .player .ctrl{display:flex; align-items:center; gap:10px}
+  .player button{
+    font-family:inherit; font-size:18px; width:46px; height:40px; border-radius:8px;
+    border:1px solid var(--line); background:var(--card); color:var(--ink);
+  }
+  .player button.main{background:var(--gold); color:#2a120a; border:none; width:58px}
+  .player button.sm{width:auto; height:32px; padding:0 10px; font-size:13px; white-space:nowrap}
+  .player button.sm[aria-pressed="true"]{border-color:var(--gold); color:var(--gold)}
+  .player input[type=range]{flex:1; min-width:0; accent-color:var(--gold)}
+  .player .time{font-size:12px; color:var(--sub); min-width:76px; text-align:right}
+  .player .msg{font-size:12px; color:var(--gold); min-height:1em}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="https://yoshi0213saku-spec.github.io/roudoku_riaru_hondana/">‹ 本棚にもどす</a>
+
+  <div class="book" aria-label="谷に汽笛　小海線ものがたりの表紙">
+    <div class="edge"></div>
+    <div class="cover"><img src="images/kiteki.jpg" alt="夕暮れの千曲川の鉄橋をわたる蒸気機関車。遠くに雪をかぶった八ヶ岳。題字「谷に汽笛 小海線ものがたり」、作 中島義健" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='kiteki.jpg'}"></div>
+  </div>
+
+    <h1>谷に汽笛</h1>
+  <div class="subtitle">小海線ものがたり　「はじめに」と全五話</div>
+
+  <p class="desc">大正八年、千曲川にそって小海まで汽車がやってきました。南相木の谷に生まれた正吉が、汽車とともに歩んだ五十年あまりをたどる五つの朗読です。「はじめに」でお話を紹介し、第一話から第五話まで続けて流れます。</p>
+
+  <button class="playall" id="playall">▶ 本をひらいて　読む・聞く</button>
+
+  <ul class="list" id="list"></ul>
+
+  <div id="texts"></div>
+
+  <footer>
+    この朗読は、佐久鉄道・小海線の歩みをもとにした創作です。<br>登場する人びとや会話は、思いえがいたものです。<br>
+    <a class="back" href="https://yoshi0213saku-spec.github.io/roudoku_riaru_hondana/">‹ 本棚にもどす</a>
+  </footer>
+</div>
+
+<div class="player">
+  <div class="in">
+    <div class="head">
+      <div class="now-ttl" id="nowttl">「本をひらいて　読む・聞く」で続けて聞けます</div>
+      <button class="sm" id="sleep" aria-label="おやすみタイマー" aria-pressed="false">☾ タイマー</button>
+      <button class="sm" id="cont" aria-label="続けて再生" aria-pressed="true">連続</button>
+    </div>
+    <div class="ctrl">
+      <button id="prev" aria-label="前の話">⏮</button>
+      <button id="play" class="main" aria-label="再生">▶</button>
+      <button id="next" aria-label="次の話">⏭</button>
+      <input type="range" id="seek" min="0" max="100" value="0" step="0.1" aria-label="再生位置">
+      <span class="time" id="time">0:00 / 0:00</span>
+    </div>
+    <div class="msg" id="msg"></div>
+  </div>
+</div>
+
+<audio id="audio" preload="metadata"></audio>
+
+<script>
+const EPISODES = [{"id": "r00", "no": "序", "title": "はじめに", "text": ["谷に汽笛（きてき）。小海線（こうみせん）ものがたり。", "南相木（みなみあいき）の谷から、川にそって山道をくだると、千曲川（ちくまがわ）のほとりの小海（こうみ）に出ます。いま、そこには小海線の小海駅があり、谷の人びとが、町へ出かけるときの入り口になっています。", "けれども、大正のはじめまで、この谷のまわりに、鉄道はありませんでした。人も荷物も、自分の足や馬で、峠や川ぞいの道を、何日もかけて運ばれていたのです。", "大正八年、西暦千九百十九年。小諸（こもろ）から千曲川にそって南へのびてきた佐久鉄道（さくてつどう）が、小海までとどきました。そして昭和十年、八ヶ岳（やつがたけ）のふもと、野辺山（のべやま）の原をこえて、甲州（こうしゅう）の小淵沢（こぶちざわ）まで線路がつながり、小海線がうまれます。", "佐久鉄道は、大正四年に小諸から中込（なかごみ）まで走りはじめ、そこから少しずつ、南へ線路をのばしてきた鉄道でした。千曲川ぞいの村々にとって、汽車は、遠い町と結ばれる、待ちに待った道だったのです。", "大正のおわりごろ、小諸と小海のあいだを走る汽車は、一日に七往復。およそ三十キロの道のりを、二時間ほどかけて、ことことと走っていたといいます。千曲川の流れにそって、何度も鉄橋をわたる、のどかな汽車の旅でした。", "この朗読帖は、小海線の歩みをもとに、谷に住むひとりの少年、正吉（しょうきち）が、汽車とともに生きた五十年あまりを描いた物語です。正吉とその家族、会話などは創作であることを、お断りしておきます。", "第一話、「はじめての汽車」では、十歳の正吉が、小海に来た汽車を見に、山道をかけおりた日を。第二話、「炭と七十六銭」では、父と炭を運び、はじめて汽車に乗った日を。第三話、「野辺山をこえて」では、甲州まで線路がつながった、昭和十年の冬のはじめを描きます。", "第四話、「見送りの駅」では、戦争のさなか、駅から弟を送りだした日を。そして第五話、「高原のポニー」では、谷の空にひびいた蒸気機関車の汽笛が、最後に鳴った日を、たどります。", "歩いて峠をこえた時代から、汽車の時代へ。谷にとどいた汽笛の音に、どうぞ、耳をかたむけてください。"]}, {"id": "r01", "no": "第一話", "title": "はじめての汽車", "text": ["第一話。はじめての汽車。", "大正八年の春のことです。南相木の谷に、ふしぎなうわさが、とどきました。", "「小海まで、汽車が来るそうだ。煙をはいて、馬より何倍も速く走る、鉄の車だそうな」", "十歳の正吉は、そのうわさを聞いた日から、汽車のことばかり考えるようになりました。絵で見たことはあっても、ほんものを見た者は、谷にはほとんどいません。", "川原の雪が消え、谷のあちこちで、ふきのとうが顔を出すころでした。正吉は、畑仕事を手伝いながらも、川下のほうばかり、ながめていました。", "「父ちゃん、小海まで、汽車を見に行きてえ」", "「ばか言え。小海まで、子どもの足で、どれだけかかると思ってる」", "それでも正吉は、あきらめませんでした。汽車が小海まで来ると聞いたある朝、まだ暗いうちに、こっそり家を出たのです。", "川にそった山道を、正吉は、走るようにくだっていきました。谷川の水音が、だんだん大きくなり、やがて、広い千曲川の流れが見えてきました。小海の村には、まあたらしい駅ができ、まわりには、もう大勢の人が集まっていました。", "そのときです。", "ぽおうっ。", "川下（かわしも）のほうから、聞いたこともない音が、ひびいてきました。白い煙が、もくもくと空にのぼり、黒い鉄のかたまりが、線路の上を、ごとん、ごとんと近づいてきます。", "正吉は、口をあけたまま、動けなくなりました。汽車は、地面をふるわせながら駅に入り、大きな息をはくように、白い湯気をはきだして止まりました。", "「こいつは、たまげた」", "となりのおじいさんが、つぶやきました。まわりの大人たちも、子どもと同じように、目をまるくしていました。", "その日の夕方、正吉が谷の家にもどると、父ちゃんが、こわい顔で待っていました。けれども、正吉が汽車の話をはじめると、父ちゃんは、だまって最後まで聞いていました。", "「そうか。汽車は、そんなに速えのか」", "その夜、正吉は、ふとんの中で、何度も、あの汽笛の音を思いだしていました。山にかこまれたこの谷が、遠い町と、一本の線路で、つながった気がしたのです。"]}, {"id": "r02", "no": "第二話", "title": "炭と七十六銭", "text": ["第二話。炭と七十六銭（せん）。", "大正十四年の秋。十六歳になった正吉は、父ちゃんといっしょに、馬に炭俵（すみだわら）をつけて、小海の駅へ向かっていました。", "冬のあいだ、谷の山で焼いた炭は、家の大切な稼ぎ（かせぎ）です。前は、何日もかけて、町まで運ばなければなりませんでした。けれども、いまは小海の駅まで運べば、汽車が、小諸の町まで、まとめて運んでくれるのです。", "炭俵からは、つんと鼻をさす、焦げた木のにおいがしていました。馬の背からおろすと、正吉の手のひらは、炭の粉で、まっ黒になりました。", "駅には、谷のあちこちから運ばれてきた、炭や材木が、山のように積まれていました。荷をあずけおわると、父ちゃんが、ふところから、小さな財布を出しました。", "「正吉、きょうは、汽車で小諸まで行くぞ。炭の代金を、受け取りに行くんだ」", "正吉は、思わず、父ちゃんの顔を見ました。汽車を見たことはあっても、乗るのは、はじめてです。", "切符売り場で、父ちゃんは、銭（ぜに）を一枚ずつ数えて、ならべました。小諸まで、並等（なみとう）で七十六銭。谷の暮らしには、けっして安くないお金です。", "「高えもんだな。けど、歩けば一日がかりだ。それが、二時間で着く」", "汽車が動きだすと、正吉は、窓にかじりつきました。千曲川の流れが、すごい速さで、うしろへ流れていきます。見なれた山も、畑も、まるで絵巻物（えまきもの）をめくるように、次々と変わっていきました。", "ごとん、ごとん、と足もとから伝わる、規則正しいゆれ。ときおり、窓から、石炭の煙のにおいが流れこんできて、正吉は、思わず、せきこみました。", "小諸の町は、人と荷車で、にぎわっていました。炭問屋（すみどんや）で代金を受け取ると、父ちゃんは、正吉に、ひとつだけ、あめ玉を買ってくれました。", "帰りの汽車の中で、父ちゃんは、窓の外を見ながら、ぽつりと言いました。", "「わしのじいさんのころは、峠をこえて、何日も歩いて、荷を運んだそうだ。おまえたちは、いい時代に生まれたな」", "正吉は、口の中で、あまいあめ玉をころがしながら、うなずきました。", "汽車は、夕暮れの谷へ向かって、ゆっくりと、走っていきました。"]}, {"id": "r03", "no": "第三話", "title": "野辺山をこえて", "text": ["第三話。野辺山（のべやま）をこえて。", "昭和十年、十一月の終わり。二十六歳になった正吉は、小海の駅のホームに立っていました。", "この日、八ヶ岳のふもと、野辺山の原をこえて、小海から甲州の小淵沢まで、ついに線路が、つながったのです。小諸から小淵沢まで、八十キロ近く。この日から、この鉄道は、小海線と呼ばれるようになりました。", "駅のまわりには、旗がはためき、祝いの花火が、山にこだましていました。", "正吉は、新しい線路を走る汽車に、乗りこみました。どうしても、この目で見たいものが、あったのです。", "汽車は、千曲川にそって、のぼっていきました。何度も鉄橋をわたり、川をこえ、山あいの村をぬけて、やがて、窓の外が、ぱっと開けました。", "野辺山の原です。", "窓のすきまから、氷のように冷たい風が、すうっと入ってきました。乗りあわせた人たちは、えりもとをかきあわせながら、みな、窓の外を見ていました。", "見わたすかぎり、枯れ草の原が広がり、その向こうに、雪をかぶった八ヶ岳が、そびえていました。冷たい風が、すすきの原を、波のようにわたっていきます。汽車は、あえぐように煙をはきながら、高い原の上を、ゆっくりと進んでいきました。", "正吉は、子どものころに聞いた、ひいおじいさんの話を、思いだしていました。", "天保（てんぽう）の昔、ひどい飢饉（ききん）の年に、谷の若者が、村の品を背負って、この原をこえ、甲州へ、米を求めに行ったという話です。雪の原で道にまよい、凍え（こごえ）ながら、何日も歩いたのだと。", "あのころの人が、命がけで歩いた道を、いま、この汽車は、半日もかからずに走っていく。", "正吉は、窓ガラスに手をあてました。", "「ひいじいさん。甲州が、こんなに近くなったよ」", "やがて、汽車は、高原をくだりはじめ、甲州の空が、見えてきました。小淵沢の駅に着いたとき、正吉は、しばらく、ホームに立ったまま、いま来た線路の先を、見つめていました。", "その線路は、ずっと北へのびて、なつかしい谷へと、つながっていたのです。"]}, {"id": "r04", "no": "第四話", "title": "見送りの駅", "text": ["第四話。見送りの駅。", "戦争が、長くつづいていたころのことです。", "小海の駅には、毎月のように、人が集まるようになりました。のぼりと日の丸の旗をもって、戦地へ向かう若者たちを、見送るためです。", "その日、見送られるのは、正吉の弟、勇（いさむ）でした。", "前の晩、谷の家では、母ちゃんが、とっておきの米で、赤飯をたいてくれました。けれども、だれも、たくさんは食べられませんでした。", "囲炉裏（いろり）の火が、ぱちりとはぜる音だけが、やけに大きく聞こえました。勇は、だまって、母ちゃんのよそってくれた赤飯を、ゆっくりかみしめていました。", "朝、勇は、谷の家の前で、深く頭をさげました。", "「行ってまいります」", "母ちゃんは、何も言わずに、勇の上着の、ほころびを、もう一度、ぬいなおしていました。", "小海の駅は、人でいっぱいでした。万歳（ばんざい）の声が、何度もあがります。汽車に乗りこむ前、勇は、正吉のそばに来て、小さな声で言いました。", "「兄（あに）さ。おれが帰るまで、母ちゃんを、たのむ」", "「ばか。おまえが、自分で帰ってきて、たのむんだ」", "正吉は、弟の肩を、強くたたきました。", "汽笛が鳴り、汽車がゆっくりと動きだしました。窓から手をふる勇の顔が、だんだん小さくなっていきます。母ちゃんは、ホームのはしまで、汽車を追いかけて歩き、やがて、立ちどまって、いつまでも、線路の先を見ていました。", "それから、谷の家では、汽笛の音が、ちがって聞こえるようになりました。汽車が来るたびに、母ちゃんは、手を止めて、川下のほうを見るのです。", "戦争が終わった、次の年の春。", "ある夕方、谷の道を、やせた男が、ゆっくりと上がってきました。くたびれた軍服、日に焼けた顔。", "畑にいた母ちゃんが、くわを落としました。", "「勇」", "勇は、小海の駅で汽車をおり、谷までの山道を、ひとりで歩いて、帰ってきたのでした。その夜、谷の家に、ひさしぶりに、笑い声がひびきました。", "けれども、あの駅から旅だって、帰ってこなかった若者も、谷には、少なくなかったのです。"]}, {"id": "r05", "no": "第五話", "title": "高原のポニー", "text": ["第五話。高原のポニー。", "戦争が終わって、二十年あまり。小海線には、ディーゼルカーが走るようになり、人びとは、もう、すすで顔を黒くすることもなく、町へ出かけるようになりました。", "それでも、貨物列車を引く、小さな蒸気機関車が、まだ残っていました。C五十六（しーごじゅうろく）形。高原を元気に走るすがたから、「高原のポニー」と呼ばれ、親しまれていた機関車です。", "昭和四十七年の秋。蒸気機関車が、小海線から姿を消すことになりました。", "六十三歳になった正吉は、孫の健太（けんた）の手を引いて、千曲川の川原に来ていました。ここからなら、鉄橋をわたる汽車が、よく見えるのです。", "「じいちゃん、ほんとうに、汽車、来るの」", "「ああ、来る。じいちゃんが、おまえくらいのときから、ずっと、ここを走ってきた汽車だ」", "川原には、カメラをかかえた人たちも、大勢集まっていました。", "秋の川原は、すすきの穂が銀色にゆれ、千曲川の水は、空をうつして、すきとおっていました。健太は、小石をひろっては、川に投げて、待ちきれないようすです。", "やがて、山かげから、白い煙が、ひとすじ、のぼりました。", "ぽおうっ。", "なつかしい汽笛が、谷にひびきわたりました。黒い小さな機関車が、貨車を引いて、鉄橋の上に、すがたをあらわします。ごとん、ごとん、と鉄橋が鳴り、煙が、秋の空に、ゆっくりと、とけていきました。", "「すげえ、じいちゃん、すげえ」", "健太は、とびはねながら、手をふりました。正吉も、気がつくと、子どものように、手をふっていました。", "はじめて汽車を見た、十歳の春。父ちゃんと乗った、炭を運ぶ汽車。野辺山の原。弟を送りだした駅。そして、帰ってきた春。", "正吉の人生には、いつも、あの汽笛の音が、ひびいていたのです。", "汽車が見えなくなっても、正吉は、しばらく、川原に立っていました。", "「健太。おまえは、この音を、忘れるなよ」", "「うん。じいちゃんも、忘れないでね」", "健太は、大きくうなずきました。", "谷の空に、汽笛のこだまが、いつまでも、残っているようでした。"]}];
+
+/* 本文：（よみがな）をふりがなにする */
+const SPECIAL=[["七十六銭（せん）", "七十六銭", "ななじゅうろくせん"], ["C五十六（しーごじゅうろく）", "C56", "しーごじゅうろく"], ["稼ぎ（かせぎ）", "稼ぎ", "かせぎ"], ["凍え（こごえ）", "凍え", "こごえ"], ["八ヶ岳（やつがたけ）", "八ヶ岳", "やつがたけ"]];
+function esc(s){return s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
+function ruby(s){
+  s=esc(s);
+  SPECIAL.forEach(([a,b,r])=>{s=s.split(a).join("<ruby>"+b+"<rt>"+r+"</rt></ruby>");});
+  return s.replace(/([一-龥々]+)（([ぁ-ゖー]+)）/g,"<ruby>$1<rt>$2</rt></ruby>");
+}
+function toHtml(text){
+  return text.map(p=>{
+    if(p==="＊")return '<p class="sep">＊</p>';
+    return '<p'+(/^[「（]/.test(p)?' class="q"':'')+'>'+ruby(p)+'</p>';
+  }).join("");
+}
+
+const audio=document.getElementById('audio');
+const list=document.getElementById('list');
+const texts=document.getElementById('texts');
+const playBtn=document.getElementById('play');
+const seek=document.getElementById('seek');
+const timeEl=document.getElementById('time');
+const nowttl=document.getElementById('nowttl');
+const msg=document.getElementById('msg');
+const urls={};
+let cur=-1, cont=true;
+
+EPISODES.forEach((ep,i)=>{
+  const li=document.createElement('li');
+  li.innerHTML=`<span class="no">${ep.no}</span><span class="ttl">${ep.title}</span><span class="mark">♪ 再生中</span>`;
+  li.onclick=()=>{ load(i,true); };
+  list.appendChild(li);
+
+  const art=document.createElement('article');
+  art.id='ep'+i;
+  art.innerHTML=`<h2>${ep.no}　${ep.title}</h2><button class="readbtn">▶ この話を聞く</button>`+toHtml(ep.text);
+  art.querySelector('.readbtn').onclick=()=>{ load(i,true); };
+  texts.appendChild(art);
+});
+
+/* 音声のありか：リポジトリのいちばん上か audio フォルダ。なければ、この端末に入れておいたMP3 */
+function idbGet(k){return new Promise(res=>{try{const r=indexedDB.open("tani-ni-kiteki",1);
+  r.onupgradeneeded=()=>r.result.createObjectStore("audio");
+  r.onsuccess=()=>{try{const q=r.result.transaction("audio").objectStore("audio").get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>res(null);}catch(e){res(null)}};
+  r.onerror=()=>res(null);}catch(e){res(null)}});}
+async function findAudio(ep){
+  if(urls[ep.id]!==undefined)return urls[ep.id];
+  for(const u of [ep.id+".mp3","audio/"+ep.id+".mp3",ep.id+".mp3.mp3","../audio/"+ep.id+".mp3","../"+ep.id+".mp3.mp3","../audio/"+ep.id+".mp3.mp3"]){
+    try{const r=await fetch(u,{method:"HEAD",cache:"no-store"});if(r.ok)return urls[ep.id]=u;}catch(e){}
+  }
+  const b=await idbGet(ep.id);
+  return urls[ep.id]=b?URL.createObjectURL(b):null;
+}
+
+function fmt(t){ if(!isFinite(t)) return '0:00'; const m=Math.floor(t/60), s=Math.floor(t%60); return m+':'+String(s).padStart(2,'0'); }
+
+function mark(){
+  [...list.children].forEach((li,i)=>li.classList.toggle('now',i===cur));
+  [...texts.children].forEach((a,i)=>a.classList.toggle('now',i===cur));
+}
+
+/* はじめから最後まで続けて再生する */
+async function load(i, autoplay){
+  if(i<0 || i>=EPISODES.length) return;
+  cur=i; setupParas(); userScrollAt=0; msg.textContent='';
+  const ep=EPISODES[i];
+  nowttl.textContent=ep.no+'　'+ep.title;
+  document.getElementById('ep'+i).scrollIntoView({behavior:'smooth', block:'start'});
+  userScrollAt=Date.now()-3500;
+  mark();
+  const u=await findAudio(ep);
+  if(cur!==i) return;
+  if(!u){ audio.removeAttribute('src'); playBtn.textContent='▶'; msg.textContent='この話の音声はまだ入っていません（'+ep.id+'.mp3）'; return; }
+  audio.src=u;
+  if(autoplay){ audio.play().catch(()=>{}); }
+}
+
+document.getElementById('playall').onclick=()=>{ load(0,true); };
+playBtn.onclick=()=>{
+  if(cur<0){ load(0,true); return; }
+  if(audio.paused) audio.play().catch(()=>{}); else audio.pause();
+};
+document.getElementById('prev').onclick=()=>{ load(Math.max(0,cur-1),true); };
+document.getElementById('next').onclick=()=>{ if(cur<EPISODES.length-1) load(cur+1,true); };
+document.getElementById('cont').onclick=function(){
+  cont=!cont; this.setAttribute('aria-pressed',cont);
+  msg.textContent=cont?'終わったら次の話へ進みます':'一話ずつ止まります';
+};
+
+audio.addEventListener('play', ()=>{ playBtn.textContent='⏸'; });
+audio.addEventListener('pause', ()=>{ playBtn.textContent='▶'; });
+/* 音声に合わせて：読んでいる段落をうっすら明るくし、画面の上から3分の1あたりに保ってゆっくり送る */
+let followP=-1, userScrollAt=0, touching=false, paras=[], lens=[], total=0;
+window.addEventListener('touchstart',()=>{touching=true; userScrollAt=Date.now();},{passive:true});
+window.addEventListener('touchmove',()=>{userScrollAt=Date.now();},{passive:true});
+window.addEventListener('touchend',()=>{touching=false; userScrollAt=Date.now();},{passive:true});
+window.addEventListener('wheel',()=>{userScrollAt=Date.now();},{passive:true});
+function setupParas(){
+  document.querySelectorAll('article p.reading').forEach(e=>e.classList.remove('reading'));
+  paras=cur<0?[]:[...document.getElementById('ep'+cur).querySelectorAll('p')];
+  lens=paras.map(e=>e.textContent.length+6); total=lens.reduce((x,y)=>x+y,0); followP=-1;
+}
+function where(){                      /* いま読んでいる段落と、その段落の中のどのあたりか */
+  let pos=audio.currentTime/audio.duration*total, k=0;
+  while(k<paras.length-1 && pos>lens[k]){ pos-=lens[k]; k++; }
+  return [k, Math.min(1,Math.max(0,pos/lens[k]))];
+}
+function follow(){
+  requestAnimationFrame(follow);
+  if(cur<0 || !paras.length || !audio.duration) return;
+  const [k,f]=where();
+  if(k!==followP){
+    if(followP>=0 && paras[followP]) paras[followP].classList.remove('reading');
+    paras[k].classList.add('reading'); followP=k;
+  }
+  if(audio.paused || touching || Date.now()-userScrollAt<5000) return;   /* 一時停止中・指で動かしたあと5秒は止める */
+  const r=paras[k].getBoundingClientRect();
+  const diff=(r.top+r.height*f)-window.innerHeight/3;
+  if(Math.abs(diff)<1) return;
+  const step=Math.abs(diff)>window.innerHeight ? diff : diff*0.06;     /* 遠く離れていたら一度に戻る */
+  window.scrollBy(0, step);
+}
+requestAnimationFrame(follow);
+audio.addEventListener('timeupdate', ()=>{
+  if(audio.duration){ seek.value=audio.currentTime/audio.duration*100; }
+  timeEl.textContent=fmt(audio.currentTime)+' / '+fmt(audio.duration);
+});
+seek.addEventListener('input', ()=>{ if(audio.duration) audio.currentTime=seek.value/100*audio.duration; });
+audio.addEventListener('ended', ()=>{
+  if(SLEEP[sleepIdx]===-1){ resetSleep(); playBtn.textContent='▶'; msg.textContent='おやすみなさい'; return; }
+  if(cont && cur<EPISODES.length-1){ load(cur+1,true); }
+  else if(cur>=EPISODES.length-1){ playBtn.textContent='▶'; nowttl.textContent='『谷に汽笛』おわりまで聞きました'; }
+});
+
+/* 本棚の目次から（#ep1 など）ひらいた時は、その話から */
+function fromHash(){ const m=location.hash.match(/^#ep(\d+)$/); if(m && +m[1]<EPISODES.length) load(+m[1],false); }
+window.addEventListener("hashchange",fromHash);
+setTimeout(fromHash,200);
+
+/* おやすみタイマー */
+const SLEEP=[0,15,20,30,-1];
+let sleepIdx=0, deadline=null, fading=null;
+const sleepBtn=document.getElementById('sleep');
+function resetSleep(){ sleepIdx=0; deadline=null; showSleep(); }
+function showSleep(){
+  const m=SLEEP[sleepIdx]; sleepBtn.setAttribute('aria-pressed',m!==0);
+  sleepBtn.textContent=m===0?'☾ タイマー':m===-1?'☾ この話まで':'☾ 残り'+fmt(Math.max(0,deadline-Date.now())/1000);
+}
+function checkSleep(){
+  if(!deadline||fading) return;
+  if(Date.now()>=deadline){
+    if(audio.paused){ resetSleep(); return; }
+    let v=1; fading=setInterval(()=>{ v-=0.05; try{audio.volume=Math.max(0,v)}catch(e){}
+      if(v<=0){ clearInterval(fading); fading=null; audio.pause(); try{audio.volume=1}catch(e){} resetSleep(); msg.textContent='おやすみなさい'; } },500);
+  }
+}
+sleepBtn.onclick=()=>{
+  if(fading){ clearInterval(fading); fading=null; try{audio.volume=1}catch(e){} }
+  sleepIdx=(sleepIdx+1)%SLEEP.length; const m=SLEEP[sleepIdx];
+  deadline=m>0?Date.now()+m*60000:null; showSleep();
+  msg.textContent=m===0?'タイマーを切りました':m===-1?'いまの話が終わったら止めます':m+'分後にゆっくり止めます';
+};
+setInterval(()=>{ if(deadline) showSleep(); checkSleep(); },1000);
+</script>
+</body>
+</html>
